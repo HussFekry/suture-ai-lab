@@ -81,7 +81,7 @@ h2{font-size:clamp(28px,3.4vw,42px)}
 <script type="importmap">{"imports":{"three":"./three/three.module.min.js","three/addons/":"./three/addons/"}}</script>
 <script>
 { // Where 3D is not available, show a picture of the piece in its place.
-window.noScene=()=>{const g=document.getElementById('stage');g.querySelectorAll('canvas,#wait').forEach(e=>e.remove());document.querySelectorAll('#ctl label,#ctl .set').forEach(e=>e.hidden=true);
+window.noScene=()=>{const g=document.getElementById('stage');g.querySelectorAll('canvas,#wait,#head').forEach(e=>e.remove());document.querySelectorAll('#ctl label,#ctl .set').forEach(e=>e.hidden=true);
   g.insertAdjacentHTML('beforeend','<img src="parts/leg.jpg" alt="Prosthetic leg with a gold suture joint">');document.getElementById('note').textContent='This browser cannot show the 3D version. The pictures are below.'};
 let ok=false;try{ok=!!document.createElement('canvas').getContext('webgl2')}catch(e){}
 if(ok){const m=document.createElement('script');m.type='module';m.src='parts.js';m.onerror=noScene;document.body.append(m)}else noScene();
