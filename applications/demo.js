@@ -214,5 +214,5 @@ function loop(n){const dt=Math.min(.05,(n-last)/1000||0);last=n;if(vis&&!window.
 try{
   const r=await fetch('leg.json');if(!r.ok)throw new Error(r.status);buildLeg(await r.json());$('wait').remove();size();mode('walk');cutOnly.forEach(o=>o.visible=false);
   ro.observe(stage);io.observe(stage);if(!st.play){st.t=.6}say();requestAnimationFrame(loop);
-}catch(e){$('wait').textContent='The 3D scene could not load here. Try another browser, or reload the page.';console.error(e)}
+}catch(e){console.error(e);dispatchEvent(new Event('demo-failed'))}
 window.__demo={st,trip,END,CUTEND,step,setPose,snap,mode,joint,view,K,pin,place,orb,cam,draw,R,setFree:v=>{free=v}};
