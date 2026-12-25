@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suture joints in action</title>
+<meta name="claude:search" content="Interactive 3D demo of a prosthetic leg with a dovetail suture joint around its socket. A mannequin walks, trips on a stone, and the viewer turns the view, slows time and compares the suture with a straight cut. Dark page with a full-width 3D stage, plus a force curve from a pull-out simulation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Same look as the Suture-AI lab page: dark bench, IBM Plex, one warm signal colour (the suture). */
+:root{color-scheme:dark;--ink:#0b0f14;--bench:#121820;--rule:#2b3643;--text:#e6ebf0;--mute:#a3aebc;--signal:#ffb547;--grey:#8f9bab;--display:"IBM Plex Sans Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--ink);color:var(--text);font:16px/1.55 "IBM Plex Sans","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:var(--display);font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+a{color:var(--signal)}
+button{font:500 15px/1.2 inherit;font-family:inherit;color:var(--text);background:var(--bench);border:1px solid var(--rule);border-radius:8px;min-height:44px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--grey)}
+button[aria-pressed=true]{background:var(--text);color:var(--ink);border-color:var(--text)}
+:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#stage{position:relative;height:min(74vh,760px);min-height:400px;background:linear-gradient(#26313e,#141b23 70%)}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#stage canvas:active{cursor:grabbing}
+#head{position:absolute;left:max(4vw,16px);top:20px;max-width:min(460px,34vw);pointer-events:none}
+#head h1{font-size:clamp(30px,4.4vw,50px)}
+#head p{margin:10px 0 0;color:var(--mute);max-width:36ch}
+#say{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);text-align:center;pointer-events:none;padding:7px 16px 9px;background:#0b0f14c7;border-radius:8px;font:600 clamp(18px,2.4vw,24px)/1.25 var(--display)}
+#say small{display:block;font:400 14px/1.4 "IBM Plex Sans",sans-serif;color:#c9d2dc}
+#wait{position:absolute;inset:auto 0 45%;text-align:center;color:var(--mute)}
+.tag{position:absolute;left:0;top:0;pointer-events:none;font-size:14px;background:#0b0f14d9;border:1px solid var(--rule);border-radius:6px;padding:3px 8px;white-space:nowrap}
+#ctl{padding:14px max(4vw,16px) 18px;background:var(--bench);border-block:1px solid var(--rule)}
+#ctl>div{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center}
+.set{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.set>span{color:var(--mute);font-size:14px;margin-right:4px}
+#ctl label{display:flex;align-items:center;gap:10px;flex:1 1 260px;color:var(--mute);font-size:14px;min-height:44px}
+input[type=range]{flex:1;accent-color:var(--signal);height:44px;margin:0}
+#ctl p{flex:1 0 100%;margin:0;font-size:14px;color:var(--mute)}
+@media(max-width:600px){#head{max-width:none}#head p{display:none}#stage{height:58vh}#ctl>div{gap:8px 18px}#ctl button{padding:8px 12px}}
+[hidden]{display:none!important}
+</style>
+<main>
+<section id="stage" aria-label="3D scene: a mannequin with a prosthetic leg walks and trips">
+  <div id="head"><h1>What happens when you trip?</h1><p id="lead">A prosthetic leg with a suture joint meets a stone.</p></div>
+  <p id="wait">Loading the 3D leg…</p>
+  <div id="say" aria-live="polite"></div>
+</section>
+<section id="ctl" aria-label="Controls"><div>
+  <p>Animated illustration, not a simulation. The leg is a concept and has not been tested. Drag to turn it, pinch or scroll to zoom.</p>
+  <div class="set"><button id="mWalk" aria-pressed="true">Walk and trip</button><button id="mLook" aria-pressed="false">Look at the leg</button></div>
+  <div class="set"><span>Joint</span><button id="jSut" aria-pressed="true">Suture</button><button id="jCut" aria-pressed="false">Straight cut</button></div>
+  <div class="set" id="cams"><span>View</span><button id="cAuto" aria-pressed="true">Auto</button><button id="cBody" aria-pressed="false">Person</button><button id="cSeam" aria-pressed="false">Joint</button></div>
+  <label id="tl"><button id="play">Pause</button><input id="time" type="range" min="0" max="1" step="0.001" value="0" aria-label="Time in the scene"></label>
+  <label id="ol" hidden>Open the joint<input id="open" type="range" min="0" max="80" step="1" value="0"></label>
+</div></section>
+
+<style>
+.band{padding:clamp(32px,5vw,64px) max(4vw,16px)}
+.band>div{max-width:1240px;margin:0 auto}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:32px 56px;align-items:center}
+h2{font-size:clamp(28px,3.4vw,42px)}
+.band p{max-width:62ch;margin:14px 0 0}
+.bars{display:grid;gap:16px;margin:24px 0 0}
+.bars b{display:block;font:700 30px/1.1 var(--display)}
+.bars i{display:block;height:14px;margin:6px 0 4px;background:var(--rule);position:relative;border-radius:2px}
+.bars i::after{content:"";position:absolute;inset:0 auto 0 var(--a);width:var(--w);min-width:3px;background:var(--c);border-radius:2px}
+.bars span{color:var(--mute);font-size:15px}
+#curve{width:100%;height:auto;display:block}
+.src{color:var(--mute);font-size:14px}
+#limits{background:var(--bench);border-top:1px solid var(--rule)}
+#limits ul{margin:18px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px 40px}
+#limits li b{display:block}
+footer{padding:22px max(4vw,16px) 40px;color:var(--mute);font-size:14px;background:var(--bench)}
+</style>
+<section class="band"><div class="two">
+  <div>
+    <h2>The shape does the holding</h2>
+    <p>Pull on two parts with a straight or gently waved seam and no glue, and nothing resists. Fold the seam back on itself and the teeth catch each other. They slide a little, rub, and hold.</p>
+    <div class="bars">
+      <div><b>Below 0.1 N</b><i style="--a:0%;--w:.2%;--c:#c9d2dc"></i><span>Plain waves, no interlock</span></div>
+      <div><b>2.0 to 61.6 N</b><i style="--a:3.2%;--w:96.8%;--c:var(--signal)"></i><span>Interlocking sutures, four control points</span></div>
+    </div>
+    <p class="src">Peak pull-out force of one 10 × 10 × 2 mm piece, from the usable runs of our Abaqus simulations (152 interlocking designs and 15 plain waves simulated).</p>
+  </div>
+  <div>
+    <svg id="curve" viewBox="0 0 560 360" role="img" aria-label="Force against pull distance for one simulated suture: it rises to 49.5 newtons at about 3 millimetres, then falls as the hook slides out"></svg>
+    <p class="src">One real pull-out simulation (design N4_00142). The force does not vanish at once: it rises, peaks and fades while the hook slides out.</p>
+  </div>
+</div></section>
+<section class="band" id="limits"><div>
+  <h2>What this demo is, and is not</h2>
+  <ul>
+    <li><b>The scene is an illustration.</b>The walk, the trip and the movement of the joint are animated by hand. They are not a simulation of a fall.</li>
+    <li><b>The leg is a concept.</b>Its ten dovetail teeth are a generic shape, not one of our simulated designs. The leg has not been built or tested, and nobody should wear it.</li>
+    <li><b>The straight cut has no glue.</b>It shows what a seam does with shape alone. Real sockets are made in one piece.</li>
+    <li><b>The numbers are for slow pulling.</b>Our simulations use a small plastic piece, pulled slowly in 2D. They do not cover impact, walking loads or fatigue.</li>
+  </ul>
+</div></section>
+<footer>Hussin Fekry and Dr. Ahmed S. Dalaq, Bioengineering, KFUPM. More about the project: <a href="https://hussfekry.github.io/suture-ai-lab/">Suture-AI design lab</a>. <a href="leg_trip.mp4">Watch this scene as a video</a></footer>
+</main>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script>
+{ // Force curve: Abaqus result of design N4_00142, force (N) at 51 equal steps from 0 to 8.96 mm.
+const F=[0,6.29888,12.5282,18.1321,23.1549,27.6433,31.6071,35.0915,38.1273,40.7454,42.9728,44.8358,46.3596,47.5648,48.4755,49.1096,49.4866,49.5278,49.5278,49.2236,48.7163,48.0182,47.1351,46.0784,44.8437,43.443,41.8636,40.1049,38.1606,35.996,33.6078,30.925,27.8404,24.2969,19.9248,14.1811,4.29594,11.9988,2.99145,.705321,.139405,.0311301,.00692929,.00154233,.000343319,0,0,0,0,0,0];
+const X=u=>54+u/9*486,Y=f=>306-f/60*270,p=F.map((f,k)=>X(k/50*8.96).toFixed(1)+' '+Y(f).toFixed(1)).join('L');
+const t=(x,y,s,a='middle',c='#a3aebc')=>`<text x="${x}" y="${y}" text-anchor="${a}" fill="${c}" font-size="15" font-family="IBM Plex Sans,sans-serif">${s}</text>`;
+document.getElementById('curve').innerHTML=[0,20,40,60].map(f=>`<path d="M54 ${Y(f)}H540" stroke="#2b3643"/>`+t(46,Y(f)+5,f,'end')).join('')+[0,3,6,9].map(u=>t(X(u),328,u)).join('')+`<path d="M${p}L${X(8.96)} 306L54 306Z" fill="#ffb547" opacity=".16"/><path d="M${p}" fill="none" stroke="#ffb547" stroke-width="3"/>`+t(X(3.1),Y(49.5)-12,'Peak 49.5 N','middle','#e6ebf0')+t(297,352,'Pull distance (mm)')+t(54,20,'Force (N)','start');
+}
+</script>
+<script type="module" src="demo.js"></script>
+</body>
+</html>
