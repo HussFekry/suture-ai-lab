@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three suture pieces</title>
+<meta name="claude:search" content="3D viewer for three concept pieces joined by suture seams: a prosthetic leg, a bone implant for the knee and a bicycle helmet. The visitor turns each piece, opens its joint and picks out single parts. Light studio stage above a dark page with rendered pictures.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Same look as the Suture-AI lab page, with a light studio stage so the dark carbon and the colours read. */
+:root{color-scheme:dark;--ink:#0b0f14;--bench:#121820;--rule:#2b3643;--text:#e6ebf0;--mute:#a3aebc;--signal:#ffb547;--display:"IBM Plex Sans Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--ink);color:var(--text);font:16px/1.55 "IBM Plex Sans","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:var(--display);font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+a{color:var(--signal)}
+button{font:500 15px/1.2 inherit;font-family:inherit;color:var(--text);background:var(--bench);border:1px solid var(--rule);border-radius:8px;min-height:44px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:#8f9bab}
+button[aria-pressed=true]{background:var(--text);color:var(--ink);border-color:var(--text)}
+:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#stage{position:relative;height:min(72vh,760px);min-height:400px;background:radial-gradient(ellipse at 50% 38%,#f2f4f7,#c3cbd5 75%);color:#141b23}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#stage canvas:active{cursor:grabbing}
+#stage>img{width:100%;height:100%;object-fit:contain}
+#head{position:absolute;left:max(4vw,16px);top:20px;max-width:min(400px,32vw);pointer-events:none}
+#head h1{font-size:clamp(30px,4vw,48px)}
+#head p{margin:10px 0 0;color:#3c4754}
+#wait{position:absolute;inset:45% 0 auto;text-align:center;margin:0;color:#3c4754}
+#ctl{padding:14px max(4vw,16px) 18px;background:var(--bench);border-block:1px solid var(--rule)}
+#ctl>div{max-width:1240px;margin:0 auto;display:grid;gap:12px}
+.set{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.set>span{color:var(--mute);font-size:14px;margin-right:4px}
+#ctl label{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:14px;max-width:620px}
+input[type=range]{flex:1;accent-color:var(--signal);height:44px;margin:0}
+#note{margin:0;font-size:14px;color:var(--mute);min-height:1.55em}
+@media(max-width:600px){#stage{height:56vh}#head{max-width:none}#head p{display:none}#ctl button{padding:8px 12px}}
+</style>
+<main>
+<section id="stage" aria-label="3D view of the selected piece"><div id="head"><h1 id="name">Prosthetic leg</h1><p id="what"></p></div><p id="wait">Loading the 3D piece…</p></section>
+<section id="ctl" aria-label="Controls"><div>
+  <div class="set" id="pieces"></div>
+  <label>Open the joint<input id="open" type="range" min="0" max="100" step="1" value="0"></label>
+  <div class="set" id="list" aria-label="Parts"></div>
+  <p id="note" aria-live="polite"></p>
+</div></section>
+
+<style>
+.band{padding:clamp(32px,5vw,60px) max(4vw,16px)}
+.band>div{max-width:1240px;margin:0 auto}
+h2{font-size:clamp(28px,3.4vw,42px)}
+#facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:22px 40px;margin:0}
+#facts dt{font:700 clamp(28px,3vw,38px)/1.1 var(--display)}
+#facts dd{margin:4px 0 0;color:var(--mute)}
+#pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:22px}
+#pics figure{margin:0}
+#pics img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;background:#c3cbd5}
+#pics figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+#limits{background:var(--bench);border-top:1px solid var(--rule)}
+#limits p{max-width:70ch;margin:14px 0 0}
+</style>
+<section class="band"><div><dl id="facts"></dl></div></section>
+<section class="band" style="padding-top:0"><div><h2>Rendered pictures</h2><div id="pics">
+  <figure><img src="parts/leg.jpg" alt="Carbon prosthetic leg with a glowing gold dovetail line round the socket" loading="lazy" style="object-position:50% 38%"><figcaption>Prosthetic leg</figcaption></figure>
+  <figure><img src="parts/knee_close.jpg" alt="Bone and metal hooked together by round jigsaw teeth" loading="lazy" style="object-position:50% 48%"><figcaption>Bone implant, the joint up close</figcaption></figure>
+  <figure><img src="parts/helmet.jpg" alt="Navy and teal helmet with a gold jigsaw seam over the top" loading="lazy"><figcaption>Helmet</figcaption></figure>
+</div></div></section>
+<section class="band" id="limits"><div>
+  <h2>Concepts, not products</h2>
+  <p>These are display models that show where a suture joint could be used. None has been built or tested. Do not wear, implant or rely on any of them. The teeth are generic shapes, not designs from our simulated dataset, and the sizes are our own guesses.</p>
+  <p>The teeth lock from every side, so finished rigid halves could not be pushed together. They would have to be made already joined. Opening the joint here is only a way to see inside.</p>
+  <p><a href="./">Watch the leg trip on a stone</a>, or go to the <a href="../">Suture-AI design lab</a>.</p>
+</div></section>
+</main>
+<script type="importmap">{"imports":{"three":"./three/three.module.min.js","three/addons/":"./three/addons/"}}</script>
+<script>
+{ // Where 3D is not available, show a picture of the piece in its place.
+window.noScene=()=>{const g=document.getElementById('stage');g.querySelectorAll('canvas,#wait').forEach(e=>e.remove());document.querySelectorAll('#ctl label,#ctl .set').forEach(e=>e.hidden=true);
+  g.insertAdjacentHTML('beforeend','<img src="parts/leg.jpg" alt="Prosthetic leg with a gold suture joint">');document.getElementById('note').textContent='This browser cannot show the 3D version. The pictures are below.'};
+let ok=false;try{ok=!!document.createElement('canvas').getContext('webgl2')}catch(e){}
+if(ok){const m=document.createElement('script');m.type='module';m.src='parts.js';m.onerror=noScene;document.body.append(m)}else noScene();
+}
+</script>
+</body>
+</html>
