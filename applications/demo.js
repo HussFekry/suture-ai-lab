@@ -110,11 +110,11 @@ const ftL=mk(shL);ftL.position.y=-SH;ball(.038,M.joint,ftL);
 const arm=side=>{const a=mk(trunk);a.position.set(0,.455,side*.200);ball(.056,M.joint,a);mesh(turned([[0,.02],[.045,0],[.046,-.09],[.037,-.27],[0,-.285]]),M.skin,a);
   const f=mk(a);f.position.y=-.285;ball(.036,M.joint,f);mesh(turned([[0,0],[.035,-.02],[.037,-.08],[.024,-.24],[0,-.25]]),M.skin,f);ball(.036,M.skin,f,.006,-.295,0,.72,1.5,.5);return[a,f]};
 const armR=arm(1),armL=arm(-1);
-// backpack, worn only for the overload
+// a big, heavy backpack
 const pack=new THREE.Group();trunk.add(pack);pack.position.set(-.20,.31,0);
 { const b=(w,h,d,r0,m,x,y,z)=>{const s=new THREE.Shape(),a=d/2-r0,c=h/2-r0;s.moveTo(-a,-h/2);s.lineTo(a,-h/2);s.quadraticCurveTo(d/2,-h/2,d/2,-c);s.lineTo(d/2,c);s.quadraticCurveTo(d/2,h/2,a,h/2);s.lineTo(-a,h/2);s.quadraticCurveTo(-d/2,h/2,-d/2,c);s.lineTo(-d/2,-c);s.quadraticCurveTo(-d/2,-h/2,-a,-h/2);
     const g=new THREE.ExtrudeGeometry(s,{depth:w-.05,bevelEnabled:true,bevelSize:.02,bevelThickness:.025,bevelSegments:5,curveSegments:10});g.rotateY(Math.PI/2);g.translate(-w/2+.025,0,0);const o=mesh(toCreasedNormals(g,50*RAD),m,pack);o.position.set(x,y,z)};
-  const cl=std(0x9a4f2c,.85),dk=std(0x3b2a22,.85);b(.17,.46,.28,.07,cl,0,0,0);b(.08,.22,.21,.05,dk,-.11,-.09,0);
+  const cl=std(0x9a4f2c,.85),dk=std(0x3b2a22,.85);b(.25,.56,.38,.08,cl,-.04,.01,0);b(.09,.26,.28,.05,dk,-.20,-.10,0);{const o=mesh(new THREE.CapsuleGeometry(.062,.30,8,20),std(0x5d6b4a,.9),pack);o.rotation.x=Math.PI/2;o.position.set(-.05,.355,0)}
   for(const z of[-.105,.105]){const c=new THREE.CatmullRomCurve3([V(.06,.19,z),V(.17,.235,z),V(.285,.17,z*1.05),V(.31,.03,z*1.15),V(.22,-.14,z*1.35),V(.06,-.17,z*1.1)]);const g=new THREE.TubeGeometry(c,30,.013,8);g.scale(1,1,1);mesh(g,dk,pack)} }
 S.add(body,leg);
 // ---------- movement on the stairs. Everything here is staged by hand; it is not a simulation.
@@ -126,8 +126,8 @@ const PIV=sock(62,-Math.PI/2,112),PIVC=sock(56,-Math.PI/2,48),pv={x:PIV.x,y:PIV.
 const F=[0,6.29888,12.5282,18.1321,23.1549,27.6433,31.6071,35.0915,38.1273,40.7454,42.9728,44.8358,46.3596,47.5648,48.4755,49.1096,49.4866,49.5278,49.5278,49.2236,48.7163,48.0182,47.1351,46.0784,44.8437,43.443,41.8636,40.1049,38.1606,35.996,33.6078,30.925,27.8404,24.2969,19.9248,14.1811,4.29594,11.9988,2.99145,.705,.139,.031,.007,.002,0,0,0,0,0,0,0];
 const DU=8.96/50,UP=17*DU,UE=6.8,fAt=u=>{const k=clamp(u/DU,0,49.99),i=Math.floor(k);return mix(F[i],F[i+1],k-i)};
 const UH=(()=>{let e=0,u=0;while(e<150){e+=fAt(u)*.01;u+=.01}return u})();   // where the suture stops if the landing brings 150 N mm: more than up to the peak (105), less than the whole curve (236)
-const opening=(u,cut,over)=>u<=0?0:cut?UP*ease(u/.05)+(u>.05?(u-.05)*60:0):over?mix(0,UP,ease(u/.10))+(UE-UP)*ease((u-.08)/.80):UH*(1-Math.pow(1-clamp(u/.32),2.4));
-const DET=(cut,over)=>cut?.10:over?.86:1e9;                             // when the two halves come apart
+const opening=(u,cut,over)=>u<=0?0:cut?UP*ease(u/.05)+(u>.05?(u-.05)*60:0):over?mix(0,UP,ease(u/.10))+(UE-UP)*ease((u-.06)/.46):UH*(1-Math.pow(1-clamp(u/.32),2.4));
+const DET=(cut,over)=>cut?.10:over?.50:1e9;                             // when the two halves come apart
 const ang=(U,cut)=>(cut?1.6*Math.min(1,U/UP)+(U>UP?(U-UP)*3.2:0):9.5*U/UE)*RAD;
 
 function ikP(h,c,loc,knee){ // thigh and foot angles: hip h, contact point c on the ground, contact and knee in the leg frame
@@ -141,19 +141,20 @@ function swing(a,b,w,h){const s=ease(w),p=mixP(a,b,s);p.y=mix(a.y,b.y,ease((w-.2
 const HB=k=>[k*RUN-.055,tr(k)+.955]; // hip when the foot meets tread k
 function walkHip(t){const c=(t-C1)/STEP;return c<3?[RUN*(1+c)-.055,-RISE*(1+c)+.955+.012*Math.cos(2*Math.PI*c)]:null}
 const G5=toeR(5);G5.x=5*RUN+.212;
-const hipK=(cut,over)=>{const h3=[4*RUN-.055,tr(4)+.967],d5=tr(5),K=[[IMP-.17,...h3],[IMP,1.375,d5+.905]];
-  if(!cut&&!over)return K.concat([[IMP+.30,1.445,d5+.77],[IMP+1.05,1.47,d5+.82],[IMP+1.9,1.50,d5+.955],[IMP+9,1.50,d5+.955]]);
-  if(cut)return K.concat([[IMP+.12,1.41,d5+.80],[IMP+.55,1.34,d5+.50],[IMP+1.15,1.21,tr(4)+.135],[IMP+9,1.21,tr(4)+.135]]);
-  return K.concat([[IMP+.30,1.43,d5+.755],[IMP+.86,1.40,d5+.62],[IMP+1.9,1.21,tr(4)+.135],[IMP+9,1.21,tr(4)+.135]])};
+const hipK=(cut,over)=>{const d5=tr(5),K=[[IMP-.17,4*RUN-.055,tr(4)+.967],[IMP,1.375,d5+.905]];
+  return K.concat(!cut&&!over?[[IMP+.30,1.445,d5+.77],[IMP+1.05,1.47,d5+.82],[IMP+1.9,1.50,d5+.955],[IMP+9,1.50,d5+.955]]:cut?[[IMP+.12,1.41,d5+.83],[IMP+9,1.41,d5+.83]]:[[IMP+.30,1.43,d5+.755],[IMP+.55,1.45,d5+.69],[IMP+9,1.45,d5+.69]])};
+const FALL=.95,LIE={x:2.50,y:FLOOR+.125}; // the fall: seconds, and where the hips end
 function pose(t,cut,over){
   const u=t-IMP,o={u,U:opening(u,cut,over)},K=hipK(cut,over),w=walkHip(t);let h;
   if(t<IMP-.17)h=w;else if(u<0){const f=(u+.17)/.17,a=K[0],b=K[1];h=[mix(a[1],b[1],f),mix(a[2],b[2],f*(.55+.45*f))]}else h=keys(K.slice(1),t);
-  const H={x:h[0],y:h[1]};o.h=H;const sits=cut||over,det=DET(cut,over),td=IMP+det;
+  const falls=cut||over,det=DET(cut,over),td=IMP+det,s=falls?clamp((t-td)/FALL):0;o.s=s;
+  if(s>0){const k=keys(K.slice(1),td);h=[mix(k[0],LIE.x,Math.pow(s,1.25)),mix(k[1],LIE.y,Math.pow(s,1.7))]}
+  const H={x:h[0],y:h[1]};o.h=H;
   // sound leg: tread 1, tread 3, then it follows down
   let a,pit=0;const s1=(t-(C1+STEP))/STEP;
   if(s1<0)a=ankL(1);else if(s1<1){a=swing(ankL(1),ankL(3),s1,.10);pit=-.35*Math.sin(Math.PI*s1)}
-  else{a=ankL(3);const up=ease((t-(IMP-.30))/.32);const go=sits?[td+.05,td+(cut?.75:.95)]:[IMP+.75,IMP+1.35],q=clamp((t-go[0])/(go[1]-go[0]));const heel={x:a.x+.05,y:a.y+.075};a=mixP(a,heel,up);pit=-.75*up;
-    if(q>0){const g=sits?{x:6*RUN+.13,y:FLOOR+ANK}:{x:4*RUN+.075,y:tr(4)+ANK};a=swing(heel,g,q,.10);pit=-.75*(1-ease(q*1.3))}}
+  else{a=ankL(3);const up=ease((t-(IMP-.30))/.32);const go=falls?[td+.08,td+.88]:[IMP+.75,IMP+1.35],q=clamp((t-go[0])/(go[1]-go[0]));const heel={x:a.x+.05,y:a.y+.075};a=mixP(a,heel,up);pit=-.75*up;
+    if(q>0){const g=falls?{x:5*RUN+.16,y:tr(5)+.15}:{x:4*RUN+.075,y:tr(4)+ANK};a=swing(heel,g,q,falls?.04:.10);pit=falls?mix(-.75,-2.35,ease(q)):-.75*(1-ease(q*1.3))}}
   if(s1<0&&t>C1+STEP*.55){const q=ease((t-C1-STEP*.55)/(STEP*.45));a=mixP(a,{x:a.x+.045,y:a.y+.06},q*.8);pit=-.45*q}
   const l=ikL(H,a);o.lth=l.th;o.lsh=l.sh;o.lpit=pit;
   // prosthetic leg: landing, tread 2, then the step it misses
@@ -163,103 +164,122 @@ function pose(t,cut,over){
   o.d=ang(o.U,cut);const P=cut?pc:pv;o.P=P;
   const joined=u<det,UU=joined?u:det,dd=joined?o.d:ang(opening(det,cut,over),cut);
   const hh=joined?H:(()=>{const k=keys(K.slice(1),td);return{x:k[0],y:k[1]}})();
-  const knee=dd>0?add(P,rot(sub(KNEE,P),-dd)):KNEE,s=ikP(hh,c,TOE,knee);
+  const knee=dd>0?add(P,rot(sub(KNEE,P),-dd)):KNEE,s0=ikP(hh,c,TOE,knee);
   const lowAt=q=>sub(c,rot(TOE,q));
-  if(joined){o.th=s.th;o.low={...lowAt(s.ph),a:s.ph};const w0=add(o.low,rot(P,s.ph));o.upA=s.ph-dd;o.up=sub(w0,rot(P,o.upA))}
-  else{ // the lower part tips forward to the floor; the person holds the rail and sits down on the steps
-    const q=(t-td)/(cut?.85:.95),k=ease(q);o.th=mix(s.th,80*RAD,ease((t-td)/(cut?1.0:1.05)));o.upA=mix(s.ph-dd,16*RAD,ease((t-td)/(cut?.9:1.0)));
+  if(joined){o.th=s0.th;o.low={...lowAt(s0.ph),a:s0.ph};const w0=add(o.low,rot(P,s0.ph));o.upA=s0.ph-dd;o.up=sub(w0,rot(P,o.upA))}
+  else{ // the lower part tips over to the floor beside the steps; nothing carries the person any more
+    const q=(t-td)/(cut?.85:.95);o.th=mix(s0.th,-80*RAD,ease(s*1.05));o.upA=mix(s0.ph-dd,-88*RAD,ease(s*1.05));
     const kn=add(H,rot({x:0,y:-L1},o.th));o.up=sub(kn,rot(KNEE,o.upA));
-    const f=clamp(q),a1=mix(s.ph,-97*RAD,1-Math.pow(1-f,1.9)),p0=lowAt(s.ph),end={x:6*RUN+.10,y:FLOOR+.075};const g=mixP(p0,end,1-Math.pow(1-f,2.2));g.y=mix(p0.y,end.y,f*f);o.low={...g,a:a1};void k}
+    const f=clamp(q),a1=mix(s0.ph,-97*RAD,1-Math.pow(1-f,1.9)),p0=lowAt(s0.ph),end={x:6*RUN+.06,y:FLOOR+.075};const g=mixP(p0,end,1-Math.pow(1-f,2.2));g.y=mix(p0.y,end.y,f*f);o.low={...g,a:a1};o.lz=.40*ease(f*1.3)}
   o.joined=joined;
-  const j=u>0?ease(u/.22):0;const sit=sits?ease((t-td-.15)/.9):ease((u-.9)/.9);
-  o.lean=(4+5*ease((u+.35)/.3)+(sits?20:24)*j*(1-sit)+(sits?-3*sit:0))*RAD;o.jolt=j*(1-sit);o.sit=sits?sit:0;
-  // left hand slides on the rail, grips at the landing, then slides down when the person sits
-  const g0=1.70,slide=mix(H.x+.13,sits?mix(g0,1.50,ease((t-td-.1)/1.)):g0,ease((u+.24)/.28));o.hand=V(slide,railY(slide)+.03,RZ);
+  const j=u>0?ease(u/.22):0,calm=ease((u-.9)/.9);
+  o.lean=mix(4+5*ease((u+.35)/.3)+24*j*(1-calm),84,ease(s*1.05))*RAD;o.hl=o.lean*ease(s*1.4)*.85;o.jolt=j*(1-calm);
+  // the left hand goes for the rail. It gets there only if the leg still holds.
+  o.reach=falls?ease((t-td+.05)/.30)*.72:ease((u-.22)/.42);o.floor=falls?ease((s-.42)/.42):0;
   const st0=ease((t-C1)/.2);o.sw=(u<-.2?1:1-ease((u+.2)/.2))*st0;o.cy=(t-C1)/STEP;return o}
 
 function armTo(A,side,tgt,hint){ // point a two-part arm at a world position
   trunk.updateWorldMatrix(true,false);const p=trunk.worldToLocal(tgt.clone()).sub(A[0].position),l1=.285,l2=.285,D=Math.min(p.length(),l1+l2-.003);const n=p.clone().normalize(),x=(l1*l1+D*D-l2*l2)/(2*D),e=n.clone().multiplyScalar(x).add(hint.clone().addScaledVector(n,-hint.dot(n)).normalize().multiplyScalar(Math.sqrt(Math.max(0,l1*l1-x*x))));
   const dn=V(0,-1,0);A[0].quaternion.setFromUnitVectors(dn,e.clone().normalize());A[1].quaternion.setFromUnitVectors(dn,n.multiplyScalar(D).sub(e).normalize().applyQuaternion(A[0].quaternion.clone().invert()))}
 const put=(g,p,a)=>{g.position.set(p.x,p.y,0);g.rotation.z=a};
+const palm=V(0,-.285,0),RAILX=1.70;
 function setPose(t,cut,over){
-  const o=pose(t,cut,over);hips.position.set(o.h.x,o.h.y,0);hips.rotation.z=0;trunk.rotation.z=-o.lean;head.rotation.z=o.lean*.55-.16*(1-o.sit);
-  thL.rotation.z=o.lth;shL.rotation.z=o.lsh-o.lth;ftL.rotation.z=o.lpit-o.lsh;thR.rotation.z=o.th;
-  leg.position.set(0,0,HIPZ);leg.rotation.z=0;put(lower,o.low,o.low.a);put(upper,o.up,o.upA);
-  {const a=o.joined&&o.d>0?o.d*.42:0,q=sub(KNEE,rot(KNEE,a)),l=(o.d||0)*.05;inner.rotation.z=a;inner.position.set(q.x+l*AX.x*(o.joined?1:0),q.y+l*AX.y*(o.joined?1:0),0)}
-  armTo(armL,-1,o.hand,V(-1,-.35,-.25));
-  const sw=Math.sin(o.cy*Math.PI)*o.sw,q=o.jolt;armR[0].rotation.set(-.10-.55*q-.06*o.sit,0,(4+15*sw+46*q-8*o.sit)*RAD);armR[1].rotation.set(0,0,(20+30*q+34*o.sit)*RAD);
+  const o=pose(t,cut,over);hips.position.set(o.h.x,o.h.y,0);hips.rotation.z=-o.hl;trunk.rotation.z=o.hl-o.lean;head.rotation.z=o.lean*(o.s>0?mix(.55,.42,o.s):.55)-.16*(1-o.s);
+  thL.rotation.z=o.lth+o.hl;shL.rotation.z=o.lsh-o.lth;ftL.rotation.z=o.lpit-o.lsh;thR.rotation.z=o.th+o.hl;
+  leg.position.set(0,0,HIPZ);leg.rotation.z=0;put(lower,o.low,o.low.a);lower.position.z=o.lz||0;put(upper,o.up,o.upA);
+  {const a=o.joined&&o.d>0?o.d*.42:0,q=sub(KNEE,rot(KNEE,a)),l=o.joined?(o.d||0)*.05:0;inner.rotation.z=a;inner.position.set(q.x+l*AX.x,q.y+l*AX.y,0)}
+  for(const[A,side]of[[armR,1],[armL,-1]]){const sw=-side*Math.sin(o.cy*Math.PI)*o.sw*-1,q=o.jolt; // swinging arms, then the hands go where they are needed
+    A[0].rotation.set(side*(-.10-.5*q),0,(4+15*sw+46*q)*RAD);A[1].rotation.set(0,0,(20+30*q)*RAD);
+    const rch=side<0?o.reach:0;if(rch>0||o.floor>0){A[1].updateWorldMatrix(true,false);const T=A[1].localToWorld(palm.clone());
+      if(rch>0)T.lerp(V(RAILX,railY(RAILX)+.03,RZ),rch);if(o.floor>0)T.lerp(V(o.h.x+.76,FLOOR+.03,side*.31),o.floor);
+      armTo(A,side,T,V(-1,-.35,side*.25).lerp(V(-.35,-.1,side),o.floor))}}
   const f=fAt(Math.min(o.U,UE))/49.5;glows.forEach(s=>{const back=.5+.5*Math.sin(s.userData.a);s.material.opacity=cut||!o.joined?0:f*(.12+.88*back)*(o.u>1.2&&!over?.35:1)});M.gold.emissiveIntensity=1.25+(cut?0:f*.2);return o}
 
 // ---------- force curve on the stage
 const NS='http://www.w3.org/2000/svg';
 const G=(()=>{const X=u=>14+u/7.4*192,Y=f=>104-f/55*82,path=(a,b,cut)=>{let s='';for(let u=a;u<=b+1e-6;u+=.04)s+=(s?'L':'M')+X(u).toFixed(1)+' '+Y(cut&&u>UP?0:fAt(u)).toFixed(1);return s};
   $('force').innerHTML=`<svg viewBox="0 0 216 128" aria-hidden="true"><path d="M14 14V104H208" fill="none" stroke="#7c8a9a"/><path id="fa" fill="#ffb547" opacity=".32"/><path id="fg" fill="none" stroke="#7c8a9a" stroke-dasharray="3 4"/><path id="fl" fill="none" stroke="#ffb547" stroke-width="2.6"/><circle id="fd" r="5" fill="#fff"/><text x="18" y="13" fill="#c9d2dc" font-size="12">Force</text><text x="208" y="121" text-anchor="end" fill="#c9d2dc" font-size="12">Opening of the joint</text></svg><p id="fn"></p>`;
-  let last='';return{set(U,cut){const c=cut?'#e6ebf0':'#ffb547',e=cut?Math.min(U,UP):Math.min(U,UE);const k=U.toFixed(2)+cut;if(k===last)return;last=k;
-    $('fg').setAttribute('d',cut?path(0,UP,1)+`L${X(UP)} 104`:path(0,UE));const l=path(0,Math.max(.01,e))+(cut&&U>UP+.02?`L${X(UP)} 104`:'');$('fl').setAttribute('d',l);$('fl').setAttribute('stroke',c);$('fa').setAttribute('fill',c);$('fa').setAttribute('d',path(0,Math.max(.01,e))+`L${X(e).toFixed(1)} 104L14 104Z`);
-    const f=cut&&U>UP+.02?0:fAt(e);$('fd').setAttribute('cx',X(e));$('fd').setAttribute('cy',Y(f));$('fn').textContent=cut?'Drops to zero at the peak (assumed)':'Fades as the teeth slide (shape from our simulation)'}}})();
+  $('force').querySelector('svg').insertAdjacentHTML('beforeend','<path id="wa" fill="#e6ebf0" opacity=".30"/><path id="wl" fill="none" stroke="#e6ebf0" stroke-width="2.6"/><circle id="wd" r="4.5" fill="#e6ebf0" stroke="#0b0f14"/>');
+  let last='';const show=(ids,on)=>ids.forEach(i=>$(i).style.display=on?'':'none');
+  return{set(U,cmp,cut){const S=cmp||!cut,C=cmp||cut,k=U.map(x=>x.toFixed(2)).join()+S+C;if(k===last)return;last=k;show(['fa','fl','fd'],S);show(['wa','wl','wd'],C);
+    $('fg').setAttribute('d',S?path(0,UE):path(0,UP,1)+`L${X(UP)} 104`);
+    if(S){const e=Math.min(U[1],UE),l=path(0,Math.max(.01,e));$('fl').setAttribute('d',l);$('fa').setAttribute('d',l+`L${X(e).toFixed(1)} 104L14 104Z`);$('fd').setAttribute('cx',X(e));$('fd').setAttribute('cy',Y(fAt(e)))}
+    if(C){const e=Math.min(U[0],UP),l=path(0,Math.max(.01,e)),br=U[0]>UP+.02;$('wl').setAttribute('d',l+(br?`L${X(UP)} 104`:''));$('wa').setAttribute('d',l+`L${X(e).toFixed(1)} 104L14 104Z`);$('wd').setAttribute('cx',X(e));$('wd').setAttribute('cy',Y(br?0:fAt(e)))}
+    $('fn').innerHTML=cmp?'<b style="color:#ffb547">Suture:</b> shape from our simulation<br><b>One-piece:</b> snaps at the peak (assumed)':S?'Fades as the teeth slide (shape from our simulation)':'Drops to zero at the peak (assumed)'}}})();
 
 // ---------- state and controls
-const st={mode:'walk',cut:false,over:false,view:'auto',play:!matchMedia('(prefers-reduced-motion:reduce)').matches,t:0,open:0,done:false};
-const seamW=new THREE.Vector3(),seamL=sock(0,0,100),tgt=V(0,1,0),want=new THREE.Vector3();let dist=3.6,free=false;
-const portrait=()=>cam.aspect<.95,endT=()=>st.over||st.cut?ENDS.over-(st.cut?.35:0):ENDS.hard;
-const press=(ids,on)=>ids.forEach(i=>$(i).setAttribute('aria-pressed',i===on));
+const st={mode:'walk',cmp:true,cut:false,over:false,view:'auto',play:!matchMedia('(prefers-reduced-motion:reduce)').matches,t:0,open:0,done:false};
+const seamW=new THREE.Vector3(),seamL=sock(0,0,100),vc=cam.clone();let free=false,P=[];
+const endT=()=>IMP+(st.over?2.6:2.9),press=(ids,on)=>ids.forEach(i=>$(i).setAttribute('aria-pressed',i===on));
+// One view, or two views of the same moment: one-piece socket first, suture second. Side by side, or stacked on a phone.
+const mkPane=()=>{const e=document.createElement('div');e.className='cap';e.innerHTML='<i></i><b></b><small></small>';const g=document.createElement('div');g.className='tag';g.textContent='80 kg bag';stage.append(e,g);return{e,g,off:V(0,0,1),want:V(0,0,0),said:''}};
+const pool=[mkPane(),mkPane()],bar=document.createElement('div');bar.id='bar';stage.append(bar);
+function layout(){const w=stage.clientWidth,h=stage.clientHeight,stack=w/h<.95,two=st.cmp;P=two?pool:[pool[0]];pool.forEach((p,i)=>{p.on=i<P.length;p.e.hidden=!p.on;p.g.hidden=true});
+  P.forEach((p,i)=>{p.cut=two?i===0:st.cut;p.w=two&&!stack?w/2:w;p.h=two&&stack?h/2:h;p.x=two&&!stack?i*w/2:0;p.y=two&&stack?i*h/2:0;p.e.style.left=p.x+p.w/2+'px';p.e.style.maxWidth=p.w-16+'px';p.e.style.bottom=h-p.y-p.h+10+'px'});
+  stage.classList.toggle('wide',two&&!stack);bar.hidden=!two;bar.className=stack?'h':'v'}
+const wear=c=>{sutOnly.forEach(o=>o.visible=!c);cutOnly.forEach(o=>o.visible=c)};
 function place(az,pol,d){cam.position.set(Math.sin(pol)*Math.sin(az),Math.cos(pol),Math.sin(pol)*Math.cos(az)).multiplyScalar(d).add(orb.target)}
-const nearIn=-.22,nearOut=()=>st.cut?.42:st.over?1.25:.95;
-function focus(o){if(st.mode==='look'){want.set(.045,.285,HIPZ);return portrait()?1.75:1.35}
-  lower.updateWorldMatrix(true,false);upper.updateWorldMatrix(true,false);const p=seamL.clone().applyMatrix4(upper.matrixWorld);seamW.copy(seamL).applyMatrix4(lower.matrixWorld);if(o.joined)seamW.lerp(p,.5);else seamW.lerp(p,.5);
-  const n=o.near=st.view==='seam'?1:st.view==='body'?0:ease((o.u-nearIn+.06)/.24)*(1-ease((o.u-nearOut())/.5)),low=ease((o.u-.4)/1);
-  want.set(o.h.x+.10+.12*(o.sit||0),o.h.y-.02+.02*low,0).lerp(seamW,n);const far=portrait()?4.9:3.9,cl=st.cut?.86:.62;return Math.exp(mix(Math.log(far),Math.log(portrait()?cl*1.4:cl),n))}
-function restart(){st.t=0;st.done=false;st.play=true;free=false;snap()}
 const AZ=.34,azOf=o=>mix(AZ,-.62,o?.near||0);
-function snap(){const o=st.mode==='walk'?setPose(st.t,st.cut,st.over):null;dist=focus(o);orb.target.copy(want);place(st.mode==='look'?.62:azOf(o),1.40,dist);orb.update()}
-function mode(m){$('head').style.opacity=1;st.mode=m;press(['mWalk','mLook'],m==='walk'?'mWalk':'mLook');body.visible=m==='walk';stairs(m==='walk');for(const i of['cams','tl','loads','force'])$(i).hidden=m!=='walk';$('ol').hidden=m==='walk';free=false;
-  const l=upper.getObjectByName('limb');if(l)l.visible=m==='walk';
-  if(m==='look'){leg.position.set(0,0,HIPZ);put(lower,{x:0,y:0},0);put(upper,{x:0,y:0},0);inner.position.set(0,0,0);inner.rotation.z=0;glows.forEach(s=>s.material.opacity=0);M.gold.emissiveIntensity=1.25;st.open=+$('open').value}snap();say()}
+// put the figures in the pose of this pane and find what its camera should look at: returns the distance
+function stagePane(p){wear(p.cut);const asp=p.w/p.h;
+  if(st.mode==='look'){const s=st.open/1000;leg.position.set(0,s,HIPZ);put(lower,{x:-s*AX.x,y:-s*AX.y},0);lower.position.z=0;put(upper,{x:0,y:0},0);inner.position.set(0,0,0);inner.rotation.z=0;glows.forEach(s=>s.material.opacity=0);M.gold.emissiveIntensity=1.25;p.want.set(.045,.285+s*.5,HIPZ);p.o=null;return asp<.95?1.75:1.35}
+  const o=p.o=setPose(st.t,p.cut,st.over);lower.updateWorldMatrix(true,false);upper.updateWorldMatrix(true,false);const q=seamL.clone().applyMatrix4(upper.matrixWorld);seamW.copy(seamL).applyMatrix4(lower.matrixWorld).lerp(q,.5);
+  const out=p.cut?.26:st.over?.60:.50,n=o.near=st.view==='seam'?1:st.view==='body'?0:ease((o.u+.28)/.24)*(1-ease((o.u-out)/.34)),low=ease((o.u-.4)/1);
+  p.want.set(o.h.x+.10+.28*o.s,o.h.y-.02+.02*low+.10*o.s,0).lerp(seamW,n);const far=(asp<.95?4.7:3.9),cl=p.cut?.80:.62;return Math.exp(mix(Math.log(far),Math.log(asp<.95?cl*1.3:cl),n))}
+const polar=(az,pol,d)=>V(Math.sin(pol)*Math.sin(az),Math.cos(pol),Math.sin(pol)*Math.cos(az)).multiplyScalar(d);
+function restart(){st.t=0;st.done=false;st.play=true;free=false;snap()}
+function snap(){layout();for(const p of P){const d=stagePane(p);p.off.copy(polar(st.mode==='look'?.62:azOf(p.o),1.40,d))}const q=P[P.length-1];orb.target.copy(q.want);cam.position.copy(q.want).add(q.off);orb.update()}
 const stairObj=S.children.filter(o=>o.isMesh&&o.geometry.type!=='PlaneGeometry'),plane=S.children.find(o=>o.isMesh&&o.geometry.type==='PlaneGeometry');
 function stairs(v){stairObj.forEach(o=>o.visible=v);plane.position.y=v?FLOOR:0}
-function replay(){if(st.mode==='walk'){st.t=IMP-1.0;st.done=false;st.play=true;free=false;snap()}tags();say()}
-function joint(c){st.cut=c;press(['jSut','jCut'],c?'jCut':'jSut');sutOnly.forEach(o=>o.visible=!c);cutOnly.forEach(o=>o.visible=c);replay()}
-function load(o){st.over=o;press(['lHard','lOver'],o?'lOver':'lHard');pack.visible=o;replay()}
+function mode(m){st.mode=m;press(['mWalk','mLook'],m==='walk'?'mWalk':'mLook');body.visible=m==='walk';stairs(m==='walk');for(const i of['cams','tl','loads','force'])$(i).hidden=m!=='walk';$('ol').hidden=m==='walk';free=false;
+  const l=upper.getObjectByName('limb');if(l)l.visible=m==='walk';if(m==='look')st.open=+$('open').value;snap();say()}
+function replay(){if(st.mode==='walk'){st.t=IMP-1.0;st.done=false;st.play=true;free=false}snap();say()}
+function joint(j){st.cmp=j==='both';st.cut=j==='cut';press(['jBoth','jSut','jCut'],{both:'jBoth',cut:'jCut',sut:'jSut'}[j]);replay()}
+function load(o){st.over=o;press(['lHard','lOver'],o?'lOver':'lHard');replay()}
 function view(v){st.view=v;free=false;press(['cAuto','cBody','cSeam'],{auto:'cAuto',body:'cBody',seam:'cSeam'}[v]);snap()}
-let said='';
-function say(){let a='',b='';const u=st.t-IMP;
-  if(st.mode==='look'){a=st.open>0?(st.cut?'Pulled apart along the crack':'Opened only to show the teeth'):'';b=st.open>0&&!st.cut?'Rigid halves could not slide apart like this: the teeth lock all the way round.':''}
-  else if(u<-.30)a=st.over?'Down the stairs with a heavy load':'Down the stairs';
-  else if(u<.01)a='The foot misses a step';
-  else if(st.cut){a=u<.06?'Hard landing on the prosthesis':'The one-piece socket cracks through';b=u<.06?'Slow motion':u<1?'After the peak nothing is left to hold the two parts.':'The person holds the rail and sits down. The leg is in two parts.'}
-  else if(st.over){if(u<.12){a='Hard landing with a heavy load';b='Slow motion'}else if(u<.86){a='The teeth slide out little by little';b='The force fades. It does not drop at once.'}else{a='The joint lets go, late and slowly';b='This landing brought more energy than the teeth can take up.'}}
-  else if(u<.10){a='Hard landing on the prosthesis';b='Slow motion'}
-  else if(u<.95){a='The teeth slide, rub and still hold';b='Sliding uses up the energy of the landing.'}
-  else{a='The leg has shifted, but it holds';b='The person can stand, see the gap and have it repaired.'}
-  if(a+b!==said){said=a+b;const s=$('say');s.textContent=a;s.hidden=!a;if(b){const m=document.createElement('small');m.textContent=b;s.append(m)}}
+function words(cut,u){
+  if(st.mode==='look')return st.open>0?cut?['Pulled apart along the crack','']:['Opened only to show the teeth','Rigid halves could not slide apart like this: the teeth lock all the way round.']:['',''];
+  if(u<-.30)return['Down the stairs','Hands off the rail'];if(u<.01)return['The foot misses a step',''];
+  if(cut)return u<.06?[st.over?'Even harder landing':'Hard landing','Slow motion']:u<.55?['It cracks through','After the peak nothing holds the two parts.']:['The person falls','The hand did not reach the rail.'];
+  if(st.over)return u<.08?['Even harder landing','Slow motion']:u<.50?['The teeth slide out','The force fades as they go.']:u<1.0?['Past its limit it lets go too','']:['The person falls','A suture also has a limit.'];
+  return u<.08?['Hard landing','Slow motion']:u<.62?['The teeth slide, rub and still hold','Sliding uses up the energy of the landing.']:u<1.7?['The leg still holds','The hand reaches the rail.']:['Still standing','The joint has shifted. It needs repair.']}
+function say(){for(const p of P){const[a,b]=words(p.cut,st.t-IMP),k=p.cut+a+b;if(k!==p.said){p.said=k;const[i,m,n]=p.e.children;i.textContent=p.cut?'One-piece socket':'Suture joint';p.e.classList.toggle('sut',!p.cut);m.textContent=a;n.textContent=b}}
   $('play').textContent=st.done?'Replay':st.play?'Pause':'Play'}
 const TAG=[['567 mm tall',()=>V(.09,.52,HIPZ),1],['10 teeth, 26 mm',()=>sock(62,Math.PI*1.02,112).add(V(0,0,HIPZ)),0],['0.4 mm gap',()=>sock(62,-Math.PI*.42,99).add(V(0,0,HIPZ)),1],['16 mm blade',()=>V(-.075,.09,HIPZ+.04),0]].map(([s,p,right])=>{const e=document.createElement('div');e.className='tag';e.textContent=s;e.hidden=true;stage.append(e);return[e,p(),right]});
-function tags(){const w=stage.clientWidth,h=stage.clientHeight;TAG.forEach(([e,p,right],i)=>{const show=st.mode==='look'&&st.open===0&&!(st.cut&&(i===1||i===2));e.hidden=!show;if(!show)return;const v=p.clone().project(cam),x=(v.x+1)/2*w,y=(1-v.y)/2*h,left=free?x<w/2:!right,gap=w<600?8:26;const ew=e.offsetWidth;e.style.transform=`translate(${clamp(left?x-ew-gap:x+gap,6,w-ew-6)}px,${clamp(y-14,6,h-34)}px)`})}
+function tags(){const w=stage.clientWidth,h=stage.clientHeight;TAG.forEach(([e,p,right],i)=>{const show=st.mode==='look'&&!st.cmp&&st.open===0&&!(st.cut&&(i===1||i===2));e.hidden=!show;if(!show)return;const v=p.clone().project(vc),x=(v.x+1)/2*w,y=(1-v.y)/2*h,left=free?x<w/2:!right,gap=w<600?8:26;const ew=e.offsetWidth;e.style.transform=`translate(${clamp(left?x-ew-gap:x+gap,6,w-ew-6)}px,${clamp(y-14,6,h-34)}px)`})}
+const bagP=V(-.26,.06,0);
+function bagTag(p){const show=st.mode==='walk'&&p.o.near<.02&&p.o.u<-.2;p.g.hidden=!show;if(!show)return;const v=pack.localToWorld(bagP.clone()).project(vc),ew=p.g.offsetWidth;p.g.style.transform=`translate(${clamp(p.x+(v.x+1)/2*p.w-ew-8,p.x+6,p.x+p.w-ew-6)}px,${p.y+(1-v.y)/2*p.h-14}px)`}
 
-$('mWalk').onclick=()=>mode('walk');$('mLook').onclick=()=>mode('look');$('jSut').onclick=()=>joint(false);$('jCut').onclick=()=>joint(true);$('lHard').onclick=()=>load(false);$('lOver').onclick=()=>load(true);
+$('mWalk').onclick=()=>mode('walk');$('mLook').onclick=()=>mode('look');$('jBoth').onclick=()=>joint('both');$('jSut').onclick=()=>joint('sut');$('jCut').onclick=()=>joint('cut');$('lHard').onclick=()=>load(false);$('lOver').onclick=()=>load(true);
 $('cAuto').onclick=()=>view('auto');$('cBody').onclick=()=>view('body');$('cSeam').onclick=()=>view('seam');
 $('play').onclick=e=>{e.preventDefault();if(st.done)restart();else st.play=!st.play;say()};
 $('time').oninput=e=>{st.play=false;st.done=false;st.t=+e.target.value*endT();say()};
 $('open').oninput=e=>{st.open=+e.target.value;say()};
 orb.addEventListener('start',()=>{free=true});orb.maxDistance=8;
-function size(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+function size(){R.setSize(stage.clientWidth,stage.clientHeight,false);layout()}
 const ro=new ResizeObserver(()=>{size();if(!free)snap()});
 
 function step(dt){
   if(st.mode==='walk'){
-    if(st.play&&!st.done){const u=st.t-IMP,end=st.cut?.34:st.over?.95:.36,sp=st.cut?.12:st.over&&u>.12?.30:.13;st.t+=dt*mix(1,sp,ease((u+.10)/.09)*(1-ease((u-end)/.22)));if(st.t>=endT()){st.t=endT();st.done=true}}
-    $('time').value=st.t/endT();const o=setPose(st.t,st.cut,st.over),d=focus(o);G.set(o.U,st.cut);$('head').style.opacity=1-o.near;
-    const off=cam.position.clone().sub(orb.target);if(!free){const k=1-Math.exp(-dt*7),az=mix(Math.atan2(off.x,off.z),azOf(o),k),h=mix(Math.hypot(off.x,off.z,off.y),d,k),pol=mix(Math.acos(clamp(off.y/off.length(),-1,1)),1.40,k);off.set(Math.sin(pol)*Math.sin(az),Math.cos(pol),Math.sin(pol)*Math.cos(az)).multiplyScalar(h)}
-    orb.target.lerp(want,free?1:1-Math.exp(-dt*10));if(!free&&want.distanceTo(orb.target)>1.2)orb.target.copy(want);cam.position.copy(orb.target).add(off);
-  }else{const s=st.open/1000;lower.position.set(-s*AX.x,-s*AX.y,0);leg.position.y=s}
-  say();orb.update();draw()}
-function draw(){const c=orb.target;sun.target.position.set(c.x,st.mode==='walk'?c.y-.3:.6,0);sun.position.copy(sun.target.position).add(V(1.6,3.3,2.6));rimL.target.position.copy(c);rimL.position.set(c.x-2.5,c.y+1.6,-2.6);R.render(S,cam);tags()}
+    if(st.play&&!st.done){const u=st.t-IMP,end=st.over?.56:.42,sp=.13;let v=mix(1,sp,ease((u+.10)/.09)*(1-ease((u-end)/.22)));if(u>end)v=Math.min(v,mix(.6,1,ease((u-1.4)/.3)));st.t+=dt*v;if(st.t>=endT()){st.t=endT();st.done=true}}
+    $('time').value=st.t/endT()}
+  if(free)orb.update();
+  const U=[0,0],k=1-Math.exp(-dt*7);R.setScissorTest(true);let near=0;
+  P.forEach((p,i)=>{const d=stagePane(p);if(p.o){U[p.cut?0:1]=p.o.U;near=Math.max(near,p.o.near)}
+    if(free)p.off.copy(cam.position).sub(orb.target);
+    else{const f=p.off,g=st.mode==='look'?.62:azOf(p.o),L=f.length();f.copy(polar(mix(Math.atan2(f.x,f.z),g,k),mix(Math.acos(clamp(f.y/L,-1,1)),1.40,k),mix(L,d,k)))}
+    render(p);if(p.o)bagTag(p)});
+  if(!free){const q=P[P.length-1];orb.target.copy(q.want);cam.position.copy(q.want).add(q.off)}
+  if(st.mode==='walk')G.set(U,st.cmp,st.cut);say();tags()}
+function render(p){const c=p.want,H=stage.clientHeight;vc.aspect=p.w/p.h;vc.updateProjectionMatrix();vc.position.copy(c).add(p.off);vc.lookAt(c);vc.updateMatrixWorld();
+  sun.target.position.set(c.x,st.mode==='walk'?c.y-.3:.6,0);sun.position.copy(sun.target.position).add(V(1.6,3.3,2.6));rimL.target.position.copy(c);rimL.position.set(c.x-2.5,c.y+1.6,-2.6);
+  R.setViewport(p.x,H-p.y-p.h,p.w,p.h);R.setScissor(p.x,H-p.y-p.h,p.w,p.h);R.render(S,vc)}
 
 // ---------- start
 let last=0,vis=true;const io=new IntersectionObserver(e=>{vis=e[0].isIntersecting});
 function loop(n){const dt=Math.min(.05,(n-last)/1000||0);last=n;if(vis&&!window.__hold)step(dt);requestAnimationFrame(loop)}
 try{
-  const r=await fetch('leg.json');if(!r.ok)throw new Error(r.status);buildLeg(await r.json());$('wait').remove();pack.visible=false;size();cutOnly.forEach(o=>o.visible=false);mode('walk');
+  const r=await fetch('leg.json');if(!r.ok)throw new Error(r.status);buildLeg(await r.json());$('wait').remove();size();mode('walk');
   ro.observe(stage);io.observe(stage);if(!st.play){st.t=.6}say();requestAnimationFrame(loop);
 }catch(e){console.error(e);dispatchEvent(new Event('demo-failed'))}
-window.__demo={st,trip:IMP,pin:UH,step,setPose,snap,mode,joint,load,view,place,orb,cam,draw,R,setFree:v=>{free=v}};
+window.__demo={st,trip:IMP,pin:UH,step,setPose,snap,mode,joint,load,view,place,orb,cam,R,setFree:v=>{free=v}};

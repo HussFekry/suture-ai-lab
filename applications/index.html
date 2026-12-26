@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Suture joints in action</title>
-<meta name="claude:search" content="Interactive 3D demo of a prosthetic leg on stairs. A mannequin misses a step and lands hard, and the viewer compares a socket with a dovetail suture joint and a one-piece socket, under a hard landing or an overload, with a live force curve. Dark page with a full-width 3D stage.">
+<meta name="claude:search" content="Interactive 3D demo of a prosthetic leg on stairs. A mannequin misses a step and lands hard, and the viewer compares a socket with a dovetail suture joint and a one-piece socket, side by side, under a hard landing or beyond the limit, with a live force curve. Dark page with a full-width 3D stage.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -28,11 +28,16 @@ button[aria-pressed=true]{background:var(--text);color:var(--ink);border-color:v
 #stage{position:relative;height:min(74vh,760px);min-height:400px;background:linear-gradient(#26313e,#141b23 70%)}
 #stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 #stage canvas:active{cursor:grabbing}
-#head{position:absolute;left:max(4vw,16px);top:20px;max-width:min(460px,34vw);pointer-events:none}
-#head h1{font-size:clamp(30px,4.4vw,50px)}
-#head p{margin:10px 0 0;color:var(--mute);max-width:36ch}
-#say{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);text-align:center;pointer-events:none;padding:7px 16px 9px;background:#0b0f14c7;border-radius:8px;font:600 clamp(18px,2.4vw,24px)/1.25 var(--display)}
-#say small{display:block;font:400 14px/1.4 "IBM Plex Sans",sans-serif;color:#c9d2dc}
+#head{padding:16px max(4vw,16px) 14px;background:#26313e;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 24px}
+#head h1{font-size:clamp(26px,3.6vw,42px)}
+#head p{margin:0;color:#c9d2dc}
+.cap{position:absolute;transform:translateX(-50%);width:max-content;text-align:center;pointer-events:none;padding:6px 14px 8px;background:#0b0f14d1;border-radius:8px;border-top:3px solid #e6ebf0}
+.cap.sut{border-color:var(--signal)}
+.cap i{display:block;font:600 14px/1.4 "IBM Plex Sans",sans-serif;color:#e6ebf0}.cap.sut i{color:var(--signal)}
+.cap b:empty,.cap small:empty{display:none}
+.cap b{display:block;font:600 clamp(18px,2vw,24px)/1.2 var(--display)}
+.cap small{display:block;font:400 14px/1.4 "IBM Plex Sans",sans-serif;color:#c9d2dc}
+#bar{position:absolute;background:#0b0f14;pointer-events:none}#bar.v{left:50%;top:0;bottom:0;width:4px;margin-left:-2px}#bar.h{top:50%;left:0;right:0;height:4px;margin-top:-2px}
 #wait{position:absolute;inset:auto 0 45%;text-align:center;color:var(--mute)}
 .tag{position:absolute;left:0;top:0;pointer-events:none;font-size:14px;background:#0b0f14d9;border:1px solid var(--rule);border-radius:6px;padding:3px 8px;white-space:nowrap}
 #ctl{padding:14px max(4vw,16px) 18px;background:var(--bench);border-block:1px solid var(--rule)}
@@ -42,28 +47,27 @@ button[aria-pressed=true]{background:var(--text);color:var(--ink);border-color:v
 #ctl label{display:flex;align-items:center;gap:10px;flex:1 1 260px;color:var(--mute);font-size:14px;min-height:44px}
 input[type=range]{flex:1;accent-color:var(--signal);height:44px;margin:0}
 #ctl p{flex:1 0 100%;margin:0;font-size:14px;color:var(--mute)}
-@media(max-width:600px){#head{max-width:none}#head p{display:none}#stage{height:58vh}#ctl>div{gap:8px 18px}#ctl button{padding:8px 12px}}
+@media(max-width:600px){#stage{height:74vh}#ctl>div{gap:8px 18px}#ctl button{padding:8px 12px}}
 [hidden]{display:none!important}
 #force{position:absolute;right:max(2vw,12px);top:14px;width:min(250px,40vw);background:#0b0f14d9;border:1px solid var(--rule);border-radius:8px;padding:8px 10px;pointer-events:none}
+#force{z-index:2}
 #force:empty{display:none}
 #force svg{display:block;width:100%}
 #force p{margin:2px 0 0;font-size:13px;line-height:1.3;color:#c9d2dc}
-@media(max-width:900px){#head p{display:none}}
-#head h1{text-shadow:0 1px 14px #141b23}
-@media(max-width:600px){#force{top:64px;right:auto;left:12px;width:150px;padding:6px}#force p{display:none}#head h1{font-size:26px}}
+#stage.wide #force{right:auto;left:50%;transform:translateX(-50%);width:min(230px,22vw);background:#0b0f14}
+@media(max-width:600px){#force{top:56px;right:8px;width:124px;padding:5px}.cap{padding:4px 10px 6px}.cap i,.cap small{font-size:13px}#force p{display:none}}
 </style>
 <main>
-<section id="stage" aria-label="3D scene: a mannequin with a prosthetic leg walks down stairs and misses a step">
-  <div id="head"><h1>What if you miss a step?</h1><p id="lead">One hard landing, two ways to build the socket.</p></div>
+<div id="head"><h1>What if you miss a step?</h1><p id="lead">A 75 kg person with an 80 kg bag. Same landing, two ways to build the socket.</p></div>
+<section id="stage" aria-label="3D scene: a mannequin with a prosthetic leg walks down stairs and misses a step, once with a one-piece socket and once with a suture joint">
   <p id="wait">Loading the 3D leg…</p>
   <div id="force"></div>
-  <div id="say" aria-live="polite"></div>
 </section>
 <section id="ctl" aria-label="Controls"><div>
-  <p>Animated illustration, not a simulation. The leg is a concept and has not been tested. Drag to turn it, pinch or scroll to zoom. <a href="parts.html">See all three pieces</a></p>
+  <p>Animated illustration, not a simulation. The leg is a concept and has not been tested. The two weights are chosen for the scene; they are not a tested load. Drag to turn it, pinch or scroll to zoom. <a href="parts.html">See all three pieces</a></p>
   <div class="set"><button id="mWalk" aria-pressed="true">Stairs</button><button id="mLook" aria-pressed="false">Look at the leg</button></div>
-  <div class="set"><span>Joint</span><button id="jSut" aria-pressed="true">Suture</button><button id="jCut" aria-pressed="false">One-piece socket</button></div>
-  <div class="set" id="loads"><span>Landing</span><button id="lHard" aria-pressed="true">Hard</button><button id="lOver" aria-pressed="false">Overload</button></div>
+  <div class="set"><span>Joint</span><button id="jBoth" aria-pressed="true">Compare both</button><button id="jCut" aria-pressed="false">One-piece socket</button><button id="jSut" aria-pressed="false">Suture</button></div>
+  <div class="set" id="loads"><span>Load</span><button id="lHard" aria-pressed="true">Hard landing</button><button id="lOver" aria-pressed="false">Beyond the limit</button></div>
   <div class="set" id="cams"><span>View</span><button id="cAuto" aria-pressed="true">Auto</button><button id="cBody" aria-pressed="false">Person</button><button id="cSeam" aria-pressed="false">Joint</button></div>
   <label id="tl"><button id="play">Pause</button><input id="time" type="range" min="0" max="1" step="0.001" value="0" aria-label="Time in the scene"></label>
   <label id="ol" hidden>Open the joint<input id="open" type="range" min="0" max="80" step="1" value="0"></label>
@@ -89,8 +93,8 @@ footer{padding:22px max(4vw,16px) 40px;color:var(--mute);font-size:14px;backgrou
 </style>
 <section class="band"><div class="two">
   <div>
-    <h2>Both can come apart. The difference is what happens before.</h2>
-    <p>A landing brings energy into the joint. A joint comes apart only when that energy is more than it can take up. One that snaps at its peak takes up less than one that keeps sliding and rubbing after the peak.</p>
+    <h2>Same landing. One breaks. One still holds.</h2>
+    <p>A landing brings energy into the joint. A joint that snaps at its peak can take up only the energy up to that peak. A joint that keeps sliding and rubbing can take up more, so it can survive a landing that breaks the other one. And a leg that still holds gives the person the chance to reach the rail. Every joint has a limit: press “Beyond the limit” to see the suture let go too.</p>
     <div class="bars">
       <div><b>105 N·mm</b><i style="--a:0%;--w:44.6%;--c:#c9d2dc"></i><span>Energy up to the peak: all there is if a joint with this curve snapped there</span></div>
       <div><b>236 N·mm</b><i style="--a:0%;--w:100%;--c:var(--signal)"></i><span>Energy until the suture has let go: 2.2 times as much</span></div>
@@ -105,13 +109,14 @@ footer{padding:22px max(4vw,16px) 40px;color:var(--mute);font-size:14px;backgrou
 <section class="band" id="limits"><div>
   <h2>What this demo is, and is not</h2>
   <ul>
-    <li><b>The scene is an illustration.</b>The stairs, the landing, the crack and the sliding teeth are animated by hand. They are not a simulation of an accident.</li>
+    <li><b>The scene is an illustration.</b>The stairs, the landing, the crack, the fall and the sliding teeth are animated by hand and shown in slow motion. They are not a simulation of an accident.</li>
     <li><b>The comparison is an assumption.</b>We let both joints reach the same peak force. Real carbon sockets can be much stronger, and we have not tested one. How suddenly they break was not measured here.</li>
+    <li><b>The weights are only for the scene.</b>We do not know yet how much load a full leg with this joint could carry. That needs a model of the whole leg and tests on real parts.</li>
     <li><b>The leg is a concept.</b>Its ten dovetail teeth are a generic shape, not one of our simulated designs. It has not been built or tested, and nobody should wear it.</li>
     <li><b>The numbers are for slow pulling.</b>Our simulations use a small plastic piece, pulled slowly in 2D. They do not cover impact, bending, walking loads or fatigue.</li>
   </ul>
 </div></section>
-<footer><a href="parts.html">Turn the three pieces in 3D: leg, bone implant and helmet</a>. Hussin Fekry and Dr. Ahmed S. Dalaq, Bioengineering, KFUPM. More about the project: <a href="https://hussfekry.github.io/suture-ai-lab/">Suture-AI design lab</a>. <a href="leg_stairs.mp4">Watch this scene as a video</a></footer>
+<footer><a href="parts.html">Turn the three pieces in 3D: leg, bone implant and helmet</a>. Hussin Fekry and Dr. Ahmed S. Dalaq, Bioengineering, KFUPM. More about the project: <a href="https://hussfekry.github.io/suture-ai-lab/">Suture-AI design lab</a>. <a href="leg_compare.mp4">Watch this scene as a video</a></footer>
 </main>
 
 <script type="importmap">{"imports":{"three":"./three/three.module.min.js","three/addons/":"./three/addons/"}}</script>
@@ -125,8 +130,8 @@ document.getElementById('curve').innerHTML=[0,20,40,60].map(f=>`<path d="M54 ${Y
 </script>
 <script>
 { // Where 3D is not available, show the recorded video in its place.
-const show=()=>{const g=document.getElementById('stage');if(g.querySelector('video'))return;g.querySelectorAll('canvas,#wait,#say,#head').forEach(e=>e.remove());document.getElementById('ctl').querySelectorAll('div div,label').forEach(e=>e.hidden=true);
-  g.insertAdjacentHTML('beforeend','<video src="leg_stairs.mp4" controls muted autoplay loop playsinline style="width:100%;height:100%;object-fit:contain"></video>');
+const show=()=>{const g=document.getElementById('stage');if(g.querySelector('video'))return;g.querySelectorAll('canvas,#wait,.cap,.tag,#bar').forEach(e=>e.remove());document.getElementById('ctl').querySelectorAll('div div,label').forEach(e=>e.hidden=true);
+  g.insertAdjacentHTML('beforeend','<video src="leg_compare.mp4" controls muted autoplay loop playsinline style="width:100%;height:100%;object-fit:contain"></video>');
   document.querySelector('#ctl p').textContent='Animated illustration, not a simulation. The leg is a concept and has not been tested. This browser cannot show the 3D version, so here is the video.'};
 let ok=false;try{ok=!!document.createElement('canvas').getContext('webgl2')}catch(e){}
 if(ok){const m=document.createElement('script');m.type='module';m.src='demo.js';m.onerror=show;document.body.append(m);addEventListener('demo-failed',show)}else show();
